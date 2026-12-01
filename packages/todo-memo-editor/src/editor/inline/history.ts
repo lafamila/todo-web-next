@@ -1,4 +1,4 @@
-import type { EditorLine } from './classifyLine';
+import type { EditorLine } from './classifyLine.js';
 
 /**
  * 문서 스냅샷 스택.

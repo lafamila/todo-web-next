@@ -1,0 +1,48 @@
+{
+  "name": "@lafamila/todo-memo-editor",
+  "version": "0.1.0",
+  "description": "Todo memo renderer/editor and adapter-driven linked memo view",
+  "private": false,
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "files": ["dist", "README.md"],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./internal/attachmentImage": { "types": "./dist/core/attachmentImage.d.ts", "import": "./dist/core/attachmentImage.js" },
+    "./internal/boxTable": { "types": "./dist/core/boxTable.d.ts", "import": "./dist/core/boxTable.js" },
+    "./internal/bracketBold": { "types": "./dist/core/bracketBold.d.ts", "import": "./dist/core/bracketBold.js" },
+    "./internal/codeFence": { "types": "./dist/core/codeFence.d.ts", "import": "./dist/core/codeFence.js" },
+    "./internal/editorActivity": { "types": "./dist/core/editorActivity.d.ts", "import": "./dist/core/editorActivity.js" },
+    "./internal/editorIntent": { "types": "./dist/core/editorIntent.d.ts", "import": "./dist/core/editorIntent.js" },
+    "./internal/editorLineReconcile": { "types": "./dist/core/editorLineReconcile.d.ts", "import": "./dist/core/editorLineReconcile.js" },
+    "./internal/lineMarks": { "types": "./dist/core/lineMarks.d.ts", "import": "./dist/core/lineMarks.js" },
+    "./internal/memoDocumentHistory": { "types": "./dist/core/memoDocumentHistory.d.ts", "import": "./dist/core/memoDocumentHistory.js" },
+    "./internal/memoSyntax": { "types": "./dist/core/memoSyntax.d.ts", "import": "./dist/core/memoSyntax.js" },
+    "./internal/utils": { "types": "./dist/core/utils.d.ts", "import": "./dist/core/utils.js" }
+  },
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "node --test --experimental-strip-types ./src/linkedMemoPolicy.test.ts",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

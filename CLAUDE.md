@@ -83,6 +83,21 @@ Next.js 16 frontend for the standalone todo service. This repo owns the todo use
 - Cmd/Ctrl+Shift+S는 백로그 열기/닫기 토글, Cmd/Ctrl+S는 마지막으로 포커스한 편집기 저장이다. 백로그 열기는 focus를 이동하고
   닫기는 기존 focus를 복원한다. Cmd/Ctrl+S·모바일 저장·체크박스 저장은 패널을 닫지 않고 저장만 한다.
   저장 실패·대기·충돌은 유지하며 수동 닫기에도 debounce 전 초안을 flush한다.
+
+### 외부 서비스 메모 연결 관리
+
+- canonical Todo 서버가 `/api/session/me.features.externalMemoLinks=true`를 내려준 경우에만, 쓰기 가능한 일반 메모의 현재 버전에
+  `외부 서비스와 연결` 액션을 표시한다. `*-local`·개인 백로그·과거 버전·viewer에는 키 발급 UI를 표시하지 않는다.
+- 모달은 대상 `serviceKey`를 명시해 15분짜리 일회성 키를 발급하고, pending/active/expired/revoked 연결을 나열하며 연결을 해제한다.
+  키는 응답 직후 한 번만 표시하고 React state 외 browser storage·URL·로그에 저장하지 않는다. 닫을 때 재확인하며 이후에는 재조회할 수 없다.
+- GET/POST/DELETE 응답은 account+memo+epoch로 검사한다. 메모·계정 전환이나 닫힘 뒤 늦은 응답/clipboard 완료는 새 화면을 바꾸지 않는다.
+  응답 유실 시 키를 추측하지 않고 서버 목록만 다시 읽으며, 사용자는 pending 행을 해제한 뒤 새 키를 발급할 수 있다.
+- HTTP 계약과 다른 서비스 BFF의 redeem/content 호출법은 `../todo-api-fastapi/docs/external-memo-links.md`를 따른다. 연결 credential은
+  consumer 서버 전용이며 브라우저 bundle/localStorage에 두지 않는다. 재사용 가능한 편집기는
+  [`packages/todo-memo-editor/README.md`](packages/todo-memo-editor/README.md)의 adapter 계약을 따른다.
+- `@lafamila/todo-memo-editor`는 컴파일된 ESM·`.d.ts`·CSS를 `npm pack ./packages/todo-memo-editor`로 배포한다.
+  Todo 자체도 같은 workspace package를 사용한다. 기존 editor 복제본은 없고, app의 core import 호환 경로만 package re-export shim이다. `predev`·`prebuild`·
+  `pretest`·`prelint`가 안전한 staged build를 직렬화하고, 실패 시 직전 `dist`를 보존한다. registry publish는 하지 않는다.
 - 데스크톱 백로그는 절반 폭으로 시작하는 우측 overlay, pointer/keyboard resize, edge-hover 손잡이를 제공한다.
   모바일은 전체 폭과 항상 접근 가능한 손잡이. z-index 1250으로 fullscreen(1200) 위, Modal(1300) 아래다.
 - 백로그는 closed/opening/open/closing 전환으로 DOM을 닫힘 애니메이션 끝까지 유지한다. desktop은 우측, mobile은 하단
@@ -140,7 +155,7 @@ Next.js 16 frontend for the standalone todo service. This repo owns the todo use
   `../todo-api-fastapi/docs/memo-attachments.md` 참조. Web Dockerfile/의존성 변경은 필요 없다.
 
 메모 본문 편집기는 **편집창/미리보기 분리가 없는 단일 서피스**다. 활성 라인 1개만 `<textarea>` 로
-살아 있고 나머지 라인은 렌더된 블록으로 남는다. 구현은 `src/components/editor/inline/` 에 있고
+살아 있고 나머지 라인은 렌더된 블록으로 남는다. canonical 구현은 `packages/todo-memo-editor/src/editor/inline/` 에 있고
 `MemoSection` 이 이를 호스팅한다.
 
 - **데이터 모델**: `EditorLine { id, text }`. 로드 = `content.split('\n')`, 저장 = `join('\n')`.
@@ -346,9 +361,9 @@ Next.js 16 frontend for the standalone todo service. This repo owns the todo use
   문법을 바꾸면 **두 경로를 함께** 고쳐야 한다 — 판정 자체를 `lib/codeFence.ts`·`lib/lineMarks.ts`·
   `lib/bracketBold.ts` 에 두고 양쪽이 import 하는 이유다. 문법 변경 후에는 실제 메모 코퍼스로
   회귀를 확인한다(임시 하네스 페이지에서 전 메모를 두 경로에 통과시켜 경고 0 · 문자 손실 0 을 본다).
-- **블록 스타일**: 렌더된 체크박스/코드/마크다운 블록은 `src/components/editor/blocks/ContentBlocks.tsx`
+- **블록 스타일**: 렌더된 체크박스/코드/마크다운 블록은 `packages/todo-memo-editor/src/editor/blocks/ContentBlocks.tsx`
   하나에서 나온다. 에디터와 `ArticleDetail` 이 같은 컴포넌트를 쓰므로 한쪽만 손대 시각이 갈라지지 않게 한다.
-- **시각 토큰**: `src/components/editor/inline/editor-tokens.css` 의 `.editor-line*` 4종만 쓴다
+- **시각 토큰**: `packages/todo-memo-editor/src/editor/inline/editor-tokens.css` 의 `.editor-line*` 4종만 쓴다
   (전환 100ms / editing 배경 / focused 1px 액센트 링 / 자동 렌더 200ms 플래시). 일회성 클래스를 흩뿌리지 말 것.
 
 ## Expected Stack

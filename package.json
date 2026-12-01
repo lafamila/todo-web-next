@@ -2,14 +2,21 @@
   "name": "todo-web-next",
   "version": "0.1.0",
   "private": true,
+  "workspaces": ["packages/*"],
   "scripts": {
+    "build:editor-package": "npm run build --workspace @lafamila/todo-memo-editor",
+    "predev": "npm run build:editor-package",
+    "prebuild": "npm run build:editor-package",
+    "pretest": "npm run build:editor-package",
+    "prelint": "npm run build:editor-package",
     "dev": "next dev --port 3034",
     "build": "next build",
     "start": "next start --port 3034",
     "lint": "eslint .",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --experimental-strip-types src/lib/memoDocumentHistory.test.ts src/lib/memoSaveDrain.test.ts src/lib/editorActivity.test.ts src/lib/editorIntent.test.ts src/lib/editorLineReconcile.test.ts src/lib/memoSyntax.test.ts src/lib/memoDraftPolicy.test.ts src/lib/memoLeasePolicy.test.ts src/lib/memoSelectionPolicy.test.ts src/lib/memoVersionPolicy.test.ts src/lib/projectSearchPolicy.test.ts src/lib/boxTable.test.ts src/lib/projectHierarchy.test.ts src/lib/backlogPolicy.test.ts src/lib/panelLayout.test.ts src/lib/attachmentImage.test.ts src/lib/attachmentUploadPolicy.test.ts src/lib/memoEditorRegistry.test.ts src/lib/taskRollupPolicy.test.ts src/lib/taskRollupLeasePolicy.test.ts"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --experimental-strip-types src/lib/memoDocumentHistory.test.ts src/lib/memoSaveDrain.test.ts src/lib/editorActivity.test.ts src/lib/editorIntent.test.ts src/lib/editorLineReconcile.test.ts src/lib/memoSyntax.test.ts src/lib/memoDraftPolicy.test.ts src/lib/memoLeasePolicy.test.ts src/lib/memoSelectionPolicy.test.ts src/lib/memoVersionPolicy.test.ts src/lib/projectSearchPolicy.test.ts src/lib/boxTable.test.ts src/lib/projectHierarchy.test.ts src/lib/backlogPolicy.test.ts src/lib/panelLayout.test.ts src/lib/attachmentImage.test.ts src/lib/attachmentUploadPolicy.test.ts src/lib/externalMemoLinksPolicy.test.ts src/lib/memoEditorRegistry.test.ts src/lib/taskRollupPolicy.test.ts src/lib/taskRollupLeasePolicy.test.ts"
   },
   "dependencies": {
+    "@lafamila/todo-memo-editor": "file:packages/todo-memo-editor",
     "@monaco-editor/react": "^4.7.0",
     "@svgr/webpack": "^8.1.0",
     "clsx": "^2.1.1",

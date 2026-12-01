@@ -8,6 +8,7 @@ FROM node:24-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
+COPY packages/todo-memo-editor/package.json ./packages/todo-memo-editor/package.json
 RUN npm ci
 
 ARG NEXT_PUBLIC_API_URL

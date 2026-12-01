@@ -54,6 +54,30 @@ export interface MemoInterface {
   serverContent?: string;
 }
 
+export type ExternalMemoLinkStatus = 'pending' | 'active' | 'expired' | 'revoked' | 'stale';
+
+export interface ExternalMemoLinkInterface {
+  id: string;
+  serviceKey: string;
+  resourceId: string | null;
+  status: ExternalMemoLinkStatus;
+  createdAt: string;
+  expiresAt: string;
+  redeemedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface ExternalMemoLinksResponseInterface {
+  links: ExternalMemoLinkInterface[];
+  canCreate: boolean;
+}
+
+export interface CreateExternalMemoLinkResponseInterface {
+  link: ExternalMemoLinkInterface;
+  /** 한 번만 반환되며 브라우저 저장소나 URL에 넣지 않는다. */
+  key: string;
+}
+
 export type MemoAttachmentStatus = "uploading" | "ready" | "failed";
 
 export interface MemoAttachmentInterface {
@@ -395,6 +419,8 @@ export interface FeatureFlagsInterface {
   memberInvite: boolean;
   /** 노트북의 `*-local` 스택에서만 제공하는 과거 메모 읽기 화면. */
   memoVersionHistory: boolean;
+  /** canonical 서버에서만 외부 서비스용 일회성 연결 키를 발급한다. */
+  externalMemoLinks: boolean;
 }
 
 export type TodoPermission = "superadmin" | "owner" | "admin" | "user" | "visitor";

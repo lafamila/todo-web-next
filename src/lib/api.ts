@@ -32,6 +32,8 @@ import type {
   TaskRollupCompletionInterface,
   TaskRollupPreviewInterface,
   CompleteTaskRollupRequestInterface,
+  CreateExternalMemoLinkResponseInterface,
+  ExternalMemoLinksResponseInterface,
   UndoTaskRollupRequestInterface,
   UserInterface,
 } from "./types";
@@ -459,6 +461,45 @@ export async function updateMemo(
       }),
     },
     "Failed to update memo",
+  );
+}
+
+export async function getExternalMemoLinks(
+  memoId: string,
+  signal?: AbortSignal,
+): Promise<ExternalMemoLinksResponseInterface> {
+  return fetchJson<ExternalMemoLinksResponseInterface>(
+    `/memos/${memoId}/external-links`,
+    { signal },
+    '외부 서비스 연결을 불러오지 못했습니다.',
+  );
+}
+
+export async function createExternalMemoLink(
+  memoId: string,
+  serviceKey: string,
+  signal?: AbortSignal,
+): Promise<CreateExternalMemoLinkResponseInterface> {
+  return fetchJson<CreateExternalMemoLinkResponseInterface>(
+    `/memos/${memoId}/external-links`,
+    {
+      method: 'POST',
+      signal,
+      body: JSON.stringify({ serviceKey }),
+    },
+    '외부 서비스 연결 키를 발급하지 못했습니다.',
+  );
+}
+
+export async function revokeExternalMemoLink(
+  memoId: string,
+  linkId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return fetchVoid(
+    `/memos/${memoId}/external-links/${linkId}`,
+    { method: 'DELETE', signal },
+    '외부 서비스 연결을 해제하지 못했습니다.',
   );
 }
 

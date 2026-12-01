@@ -1,13 +1,13 @@
-import { codeFenceLanguage, isCodeFenceLine } from '@/lib/codeFence';
-import { matchCheckbox } from '@/lib/lineMarks';
-import { parseContent } from '@/lib/utils';
-import type { ContentBlockInterface } from '@/lib/types';
-import { readBoxTable, type BoxTableData } from '@/lib/boxTable';
+import { codeFenceLanguage, isCodeFenceLine } from '../../core/codeFence.js';
+import { matchCheckbox } from '../../core/lineMarks.js';
+import { parseContent } from '../../core/utils.js';
+import type { ContentBlockInterface } from '../../core/types.js';
+import { readBoxTable, type BoxTableData } from '../../core/boxTable.js';
 import {
   insertAttachmentRowsAtIndex,
   parseAttachmentImageLine,
   type AttachmentImageAlignment,
-} from '@/lib/attachmentImage';
+} from '../../core/attachmentImage.js';
 
 /**
  * 인라인 에디터의 문서 모델.
@@ -43,12 +43,12 @@ export interface LineClassification {
 }
 
 // 체크박스/들여쓰기 문법은 `lib/lineMarks.ts` 가 단일 소스다 (parseContent 와 공유).
-export { CHECKBOX_CHECKED_PREFIX, CHECKBOX_UNCHECKED_PREFIX } from '@/lib/lineMarks';
+export { CHECKBOX_CHECKED_PREFIX, CHECKBOX_UNCHECKED_PREFIX } from '../../core/lineMarks.js';
 
 const MEMO_LINK_PATTERN = /\[@([^\]]+)\]\(([^)]+)\)/;
 
 // 펜스 문법은 `lib/codeFence.ts` 가 단일 소스다 (parseContent 와 공유 — 갈라지면 렌더가 달라진다).
-export { CODE_FENCE_MARK, DEFAULT_CODE_LANGUAGE } from '@/lib/codeFence';
+export { CODE_FENCE_MARK, DEFAULT_CODE_LANGUAGE } from '../../core/codeFence.js';
 export const isCodeFence = isCodeFenceLine;
 export const fenceLanguage = codeFenceLanguage;
 

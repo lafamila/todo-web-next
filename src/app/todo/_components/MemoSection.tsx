@@ -10,9 +10,9 @@ import {
   InlineEditor,
   type InlineEditorHandle,
   type MentionState,
-} from '@/components/editor/inline/InlineEditor';
-import type { InlineDocumentChange } from '@/components/editor/inline/useLineStateMachine';
-import { insertAttachmentImagesAfterCursorLine } from '@/components/editor/inline/classifyLine';
+  type InlineDocumentChange,
+  insertAttachmentImagesAfterCursorLine,
+} from '@lafamila/todo-memo-editor';
 import type {
   ArticleInterface,
   MemoInterface,
@@ -62,6 +62,7 @@ import {
 } from '@/lib/backlogPolicy';
 import { MemoResolutionPanel } from './MemoResolutionPanel';
 import { MemoVersionBar } from './MemoVersionBar';
+import { ExternalMemoLinksDialog } from './ExternalMemoLinksDialog';
 import {
   classifySaveFailure,
   decideDraftRecovery,
@@ -97,6 +98,7 @@ import {
   isEditorStrikeShortcut,
 } from '@/lib/editorActivity';
 import { toggleSlashStrikeRange } from '@/lib/memoSyntax';
+import { canManageExternalMemoLinks } from '@/lib/externalMemoLinksPolicy';
 import { createCompletedMemoSaveLedger, createMemoSaveDrainRegistry } from '@/lib/memoSaveDrain';
 import {
   normalMemoEditorRegistry,
@@ -408,6 +410,7 @@ export function MemoSection({
   const [rawMode, setRawMode] = useState(false);
   const rawModeRef = useRef(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [showExternalLinksModal, setShowExternalLinksModal] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [lockMessage, setLockMessage] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -420,6 +423,10 @@ export function MemoSection({
   const [versionFocusRequest, setVersionFocusRequest] = useState(0);
   const [versionRestorePending, setVersionRestorePending] = useState(false);
   const isViewingVersion = viewedVersion !== null;
+
+  useEffect(() => {
+    setShowExternalLinksModal(false);
+  }, [features.externalMemoLinks, selectedMemo?.id, user?.id]);
   const initializedMemoIdRef = useRef<string | null>(null);
   const initializedUserIdRef = useRef<string | null>(null);
   const editorEpochRef = useRef(0);
@@ -3033,8 +3040,27 @@ export function MemoSection({
       onRefresh={refreshAttachments}
     />
   );
+  const canManageExternalLinks = canManageExternalMemoLinks({
+    featureEnabled: features.externalMemoLinks,
+    canWrite: selectedProject.canWrite,
+    isBacklog,
+    isViewingVersion,
+    memoKind: selectedMemo.kind,
+  });
+  const externalLinkAction = canManageExternalLinks && (
+      <button
+        type="button"
+        className="todo-action-button todo-action-button--secondary"
+        disabled={isDirty}
+        title={isDirty ? '현재 편집 내용을 먼저 저장한 뒤 연결하세요.' : undefined}
+        onClick={() => setShowExternalLinksModal(true)}
+      >
+        외부 서비스와 연결
+      </button>
+  );
   const documentActions = (
     <>
+      {externalLinkAction}
       {attachmentActions}
       {publishPrimaryAction}
       {unpublishAction}
@@ -3436,6 +3462,16 @@ export function MemoSection({
           </section>
         </div>
       </Modal>
+      {canManageExternalLinks && (
+        <ExternalMemoLinksDialog
+          key={`${user?.id ?? 'anonymous'}:${selectedMemo.id}`}
+          isOpen={showExternalLinksModal}
+          memoId={selectedMemo.id}
+          memoTitle={selectedMemo.title}
+          accountId={user?.id ?? null}
+          onClose={() => setShowExternalLinksModal(false)}
+        />
+      )}
     </main>
   );
 }

@@ -1,8 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
-import { codeFenceLanguage, isCodeFenceLine } from "./codeFence";
-import { matchCheckbox, toggleCheckboxLine } from "./lineMarks";
-import { readBoxTable } from "./boxTable";
-import { parseAttachmentImageLine } from "./attachmentImage";
+import {
+  parseContent as parseMemoContent,
+  toggleCheckbox as toggleMemoCheckbox,
+} from "@lafamila/todo-memo-editor/internal/utils";
 import type { ContentBlockInterface } from "./types";
 
 export function cn(...classes: ClassValue[]): string {
@@ -42,94 +42,9 @@ export function formatDate(date: Date | string): string {
 }
 
 export function parseContent(content: string): ContentBlockInterface[] {
-  const blocks: ContentBlockInterface[] = [];
-  const lines = content.split("\n");
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-
-    // 코드 펜스가 표보다 우선한다. 펜스 안의 상자 문자는 언제나 코드 원문으로 남긴다.
-    if (isCodeFenceLine(line)) {
-      const language = codeFenceLanguage(line);
-      const codeLines: string[] = [];
-      i++;
-
-      while (i < lines.length && !isCodeFenceLine(lines[i])) {
-        codeLines.push(lines[i]);
-        i++;
-      }
-
-      blocks.push({
-        type: "code",
-        content: codeLines.join("\n"),
-        metadata: { language },
-      });
-      continue;
-    }
-
-    const boxTable = readBoxTable(lines, i);
-    if (boxTable) {
-      blocks.push({
-        type: "table",
-        content: lines.slice(i, boxTable.endIndex).join("\n"),
-        metadata: { table: boxTable.table },
-      });
-      i = boxTable.endIndex - 1;
-      continue;
-    }
-
-    const attachmentImage = parseAttachmentImageLine(line);
-    if (attachmentImage) {
-      blocks.push({
-        type: "attachment-image",
-        content: line,
-        metadata: {
-          attachmentId: attachmentImage.attachmentId,
-          attachmentWidthPercent: attachmentImage.widthPercent,
-          attachmentAlignment: attachmentImage.alignment,
-        },
-      });
-      continue;
-    }
-
-    const checkbox = matchCheckbox(line);
-    if (checkbox) {
-      blocks.push({
-        type: "checkbox",
-        content: checkbox.content,
-        metadata: { checked: checkbox.checked, indent: checkbox.indent },
-      });
-      continue;
-    }
-
-    if (line.includes("[@") && line.includes("](")) {
-      const match = line.match(/\[@([^\]]+)\]\(([^)]+)\)/);
-
-      if (match) {
-        const [, memoTitle, memoId] = match;
-        blocks.push({
-          type: "memo-link",
-          content: line,
-          metadata: { memoId, memoTitle, indent: 0 },
-        });
-        continue;
-      }
-    }
-
-    blocks.push({ type: "text", content: line, metadata: { indent: 0 } });
-  }
-
-  return blocks;
+  return parseMemoContent(content) as ContentBlockInterface[];
 }
 
 export function toggleCheckbox(content: string, lineIndex: number): string {
-  const lines = content.split("\n");
-
-  if (lineIndex < 0 || lineIndex >= lines.length) {
-    return content;
-  }
-
-  lines[lineIndex] = toggleCheckboxLine(lines[lineIndex]);
-
-  return lines.join("\n");
+  return toggleMemoCheckbox(content, lineIndex);
 }

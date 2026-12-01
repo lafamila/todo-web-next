@@ -1,16 +1,15 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
-import type { OnChange, OnMount } from '@monaco-editor/react';
-import { CODE_LANGUAGES, resolveCodeLanguage } from '@/lib/codeFence';
-import { EDITOR_THEME } from '@/lib/constants';
-import { shouldRequestCodeWrite } from '@/lib/editorActivity';
-import { isMemoHistoryShortcut, isMemoVersionShortcut } from '@/lib/memoDocumentHistory';
+import Editor, { type OnChange, type OnMount } from '@monaco-editor/react';
+import { CODE_LANGUAGES, resolveCodeLanguage } from '../core/codeFence.js';
+import { EDITOR_THEME } from '../core/constants.js';
+import { shouldRequestCodeWrite } from '../core/editorActivity.js';
+import { isMemoHistoryShortcut, isMemoVersionShortcut } from '../core/memoDocumentHistory.js';
 
 const MIN_EDITOR_HEIGHT = 120;
 
@@ -18,15 +17,6 @@ function initialEditorHeight(value: string) {
   const lineCount = value.split('\n').length;
   return Math.max(MIN_EDITOR_HEIGHT, lineCount * 20);
 }
-
-const Editor = dynamic(() => import('@monaco-editor/react'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex items-center justify-center h-full bg-gray-900 text-gray-400">
-      Loading editor...
-    </div>
-  ),
-});
 
 export interface MonacoCodeEditorProps {
   value: string;
@@ -179,18 +169,18 @@ export function MonacoCodeEditor({
 
   return (
     <div
-      className="border border-gray-300 rounded overflow-hidden"
+      className="memo-code-editor"
       onPointerDownCapture={handleReadOnlyPointerDown}
       onKeyDownCapture={handleEditorKeyDownCapture}
     >
       {/* Language Selector */}
-      <div className="bg-gray-800 px-3 py-1.5 flex items-center justify-between">
+      <div className="memo-code-editor-header">
         <select
           value={selectedLanguage}
           onChange={(e) => handleLanguageSelect(e.target.value)}
           disabled={readOnly}
           aria-label="코드 언어"
-          className="bg-gray-700 text-gray-200 text-sm px-2 py-1 rounded border-none outline-none"
+          className="memo-code-editor-language"
         >
           {CODE_LANGUAGES.map((lang) => (
             <option key={lang} value={lang}>

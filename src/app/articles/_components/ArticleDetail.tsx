@@ -7,7 +7,7 @@ import {
   StaticCodeBlock,
   BoxTableBlock,
   AttachmentImageBlock,
-} from '@/components/editor/blocks/ContentBlocks';
+} from '@lafamila/todo-memo-editor';
 import { parseContent } from '@/lib/utils';
 import type { ArticleInterface, ContentBlockInterface } from '@/lib/types';
 

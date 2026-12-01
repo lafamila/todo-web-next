@@ -7,6 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0
 
 COPY package*.json ./
+COPY packages/todo-memo-editor/package.json ./packages/todo-memo-editor/package.json
 RUN npm ci
 
 COPY . .

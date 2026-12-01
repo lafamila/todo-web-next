@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { CODE_FENCE_MARK, formatCodeFence, isCodeFenceLine } from '@/lib/codeFence';
-import { toggleCheckbox } from '@/lib/utils';
+import { CODE_FENCE_MARK, formatCodeFence, isCodeFenceLine } from '../../core/codeFence.js';
+import { toggleCheckbox } from '../../core/utils.js';
 import {
   buildLineGroups,
   attachmentInsertionIndexForCursor,
@@ -14,17 +14,17 @@ import {
   linesToText,
   type EditorLine,
   type LineGroup,
-} from './classifyLine';
-import { createEditorHistory, type EditorSnapshot } from './history';
+} from './classifyLine.js';
+import { createEditorHistory, type EditorSnapshot } from './history.js';
 import {
   insertAttachmentRowsAtIndex,
   insertAttachmentRowsAtSelection,
-} from '@/lib/attachmentImage';
-import { updateAttachmentImageLineAlignment, updateAttachmentImageLineWidth, type AttachmentImageAlignment } from '@/lib/attachmentImage';
-import { isMemoHistoryShortcut } from '@/lib/memoDocumentHistory';
-import { isEditorStrikeShortcut } from '@/lib/editorActivity';
-import { toggleSlashStrikeRange } from '@/lib/memoSyntax';
-import { reconcileEditorLines } from '@/lib/editorLineReconcile';
+} from '../../core/attachmentImage.js';
+import { updateAttachmentImageLineAlignment, updateAttachmentImageLineWidth, type AttachmentImageAlignment } from '../../core/attachmentImage.js';
+import { isMemoHistoryShortcut } from '../../core/memoDocumentHistory.js';
+import { isEditorStrikeShortcut } from '../../core/editorActivity.js';
+import { toggleSlashStrikeRange } from '../../core/memoSyntax.js';
+import { reconcileEditorLines } from '../../core/editorLineReconcile.js';
 
 /** 자동 렌더 안정화 타이머. MemoSection 의 6초 락 해제 타이머와는 별개로 관리한다. */
 export const RENDER_SETTLE_MS = 2000;

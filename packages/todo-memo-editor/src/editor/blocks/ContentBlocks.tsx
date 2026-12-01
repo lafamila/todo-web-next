@@ -1,24 +1,24 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
-import type { BoxTableData } from '@/lib/boxTable';
-import type { AttachmentPreviewState } from '@/lib/types';
-import { TODO_API_BASE_URL } from '@/lib/constants';
+import { cn } from '../../core/utils.js';
+import type { BoxTableData } from '../../core/boxTable.js';
+import type { AttachmentPreviewState } from '../../core/types.js';
+import { useTodoMemoEditorConfig } from '../../core/config.js';
 import {
   attachmentWidthFromDrag,
   clampAttachmentWidthPercent,
   isAttachmentLayoutSnapshotCurrent,
   type AttachmentImageAlignment,
   type AttachmentResizeEdge,
-} from '@/lib/attachmentImage';
+} from '../../core/attachmentImage.js';
 import {
   analyzeMemoLine,
   safeMemoLinkTarget,
   shouldBypassMemoInline,
   tokenizeCheckboxInline,
   tokenizeMemoInline,
-} from '@/lib/memoSyntax';
+} from '../../core/memoSyntax.js';
 
 /**
  * 메모 본문 블록의 단일 표현.
@@ -40,7 +40,7 @@ function ContentLink({
       href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn('hover:underline', isMemoLink ? 'text-white' : 'text-blue-300')}
+      className={cn('memo-content-link', isMemoLink ? 'memo-content-link--memo' : 'memo-content-link--external')}
       {...props}
     >
       {children}
@@ -143,14 +143,10 @@ export function CheckboxBlock({ checked, content, indent = 0, onToggle }: Checkb
           e.stopPropagation();
           onToggle?.();
         }}
-        className={cn(
-          'memo-checkbox-control flex h-3 w-3 items-center justify-center rounded-[2px] border transition-colors',
-          checked ? 'border-[#3994ef] bg-[#3994ef] text-white' : 'border-white/40 bg-transparent',
-          interactive ? 'cursor-pointer hover:border-[#3994ef]' : 'cursor-default',
-        )}
+        className={cn('memo-checkbox-control', checked && 'memo-checkbox-control--checked')}
       >
         {checked && (
-          <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="memo-checkbox-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
           </svg>
         )}
@@ -163,8 +159,11 @@ export function CheckboxBlock({ checked, content, indent = 0, onToggle }: Checkb
   );
 }
 
-export function attachmentImageUrl(attachmentId: string): string {
-  return `${TODO_API_BASE_URL}/attachments/${encodeURIComponent(attachmentId)}/content?inline=true`;
+export function attachmentImageUrl(
+  attachmentId: string,
+  resolver?: (attachmentId: string) => string | undefined,
+): string | undefined {
+  return resolver?.(attachmentId);
 }
 
 interface ImageResizeDrag {
@@ -211,6 +210,7 @@ export function AttachmentImageBlock({
   onEditingChange?: (active: boolean) => void;
   documentSnapshot?: string;
 }) {
+  const { resolveAttachmentImageUrl } = useTodoMemoEditorConfig();
   const [loadFailed, setLoadFailed] = useState(false);
   const [previewWidth, setPreviewWidth] = useState<number | undefined>(widthPercent);
   const [measuredWidth, setMeasuredWidth] = useState(100);
@@ -230,7 +230,7 @@ export function AttachmentImageBlock({
   const editingChangeRef = useRef(onEditingChange);
   const status = preview?.status ?? 'ready';
   const source = status === 'ready'
-    ? attachmentImageUrl(attachmentId)
+    ? attachmentImageUrl(attachmentId, resolveAttachmentImageUrl)
     : preview?.objectUrl;
   const canResize = Boolean(onWidthChange);
   const interactive = status === 'ready' && Boolean(onWidthChange || onRequestWrite);
@@ -603,12 +603,12 @@ export function BoxTableBlock({
 
 export function StaticCodeBlock({ code, language }: StaticCodeBlockProps) {
   return (
-    <div className="my-4">
-      <div className="flex items-center justify-between rounded-t-xl border border-white/10 bg-white/5 px-4 py-2">
-        <span className="font-mono text-xs text-gray-500">{language || 'code'}</span>
+    <div className="memo-code-block">
+      <div className="memo-code-block-header">
+        <span>{language || 'code'}</span>
       </div>
-      <pre className="overflow-x-auto rounded-b-xl border border-t-0 border-white/10 bg-white/[0.03] px-4 py-3">
-        <code className="whitespace-pre font-mono text-sm text-gray-300">{code}</code>
+      <pre className="memo-code-block-body">
+        <code>{code}</code>
       </pre>
     </div>
   );

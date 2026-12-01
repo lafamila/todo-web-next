@@ -6,6 +6,12 @@
       "description": "Next.js standalone production 빌드 출력",
       "strategy": "in_place",
       "paths": [".next/"]
+    },
+    {
+      "id": "memo-editor-package",
+      "description": "재사용 Todo 메모 편집기 ESM/types/CSS",
+      "strategy": "in_place",
+      "paths": ["packages/todo-memo-editor/dist/"]
     }
   ]
 }

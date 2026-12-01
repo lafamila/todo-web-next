@@ -62,6 +62,17 @@ body {
   border-color: #a3a3a3;
 }
 
+.todo-action-button.todo-action-button--danger {
+  border-color: var(--todo-status-danger);
+  background: var(--todo-status-danger);
+  color: var(--white);
+}
+
+.todo-action-button.todo-action-button--danger:hover:not(:disabled) {
+  border-color: #b91c1c;
+  background: #b91c1c;
+}
+
 .todo-action-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

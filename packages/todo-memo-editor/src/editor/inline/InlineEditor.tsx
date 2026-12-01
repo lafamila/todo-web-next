@@ -1,21 +1,21 @@
 'use client';
 
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { MonacoCodeEditor } from '@/components/editor/MonacoCodeEditor';
-import { TableEditor } from './TableEditor';
-import { assertClassifierMatchesParseContent } from './classifyLine';
-import { LineView } from './LineView';
+import { MonacoCodeEditor } from '../MonacoCodeEditor.js';
+import { TableEditor } from './TableEditor.js';
+import { assertClassifierMatchesParseContent } from './classifyLine.js';
+import { LineView } from './LineView.js';
 import {
   useLineStateMachine,
   type InlineDocumentChange,
   type MentionState,
-} from './useLineStateMachine';
-import { lineCaretToDocumentOffset, takePendingCheckboxToggle, type PendingCheckboxToggle } from '@/lib/editorIntent';
+} from './useLineStateMachine.js';
+import { lineCaretToDocumentOffset, takePendingCheckboxToggle, type PendingCheckboxToggle } from '../../core/editorIntent.js';
 import {
   createEditorActivityTracker,
-} from '@/lib/editorActivity';
-import type { AttachmentPreviewState } from '@/lib/types';
-import { isMemoHistoryShortcut } from '@/lib/memoDocumentHistory';
+} from '../../core/editorActivity.js';
+import type { AttachmentPreviewState } from '../../core/types.js';
+import { isMemoHistoryShortcut } from '../../core/memoDocumentHistory.js';
 
 export type { MentionState };
 
@@ -420,7 +420,7 @@ export function InlineEditor({
   return (
     <div
       ref={surfaceRef}
-      className="flex min-h-full flex-col"
+      className="inline-memo-editor"
       onClick={handleSurfaceClick}
       onMouseDown={handleSurfaceMouseDown}
       onPasteCapture={handleSurfacePaste}
@@ -453,7 +453,7 @@ export function InlineEditor({
         }
         if (group.type === 'code') {
           return (
-            <div key={group.key} className="my-2" data-code-open-line-id={group.open.id} data-editor-activity-surface="monaco">
+            <div key={group.key} className="editor-code-group" data-code-open-line-id={group.open.id} data-editor-activity-surface="monaco">
               <LineView
                 line={group.open}
                 mode={group.open.id === activeLineId ? activeMode : null}

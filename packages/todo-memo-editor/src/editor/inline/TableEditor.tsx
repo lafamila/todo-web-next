@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { BoxTableBlock } from '@/components/editor/blocks/ContentBlocks';
+import { BoxTableBlock } from '../blocks/ContentBlocks.js';
 import {
   insertBoxTableColumn,
   insertBoxTableRow,
   updateBoxTableCell,
   type BoxTableData,
   type BoxTableMutationResult,
-} from '@/lib/boxTable';
-import { isMemoHistoryShortcut } from '@/lib/memoDocumentHistory';
-import type { EditorLine } from './classifyLine';
-import type { InlineDocumentChange } from './useLineStateMachine';
+} from '../../core/boxTable.js';
+import { isMemoHistoryShortcut } from '../../core/memoDocumentHistory.js';
+import type { EditorLine } from './classifyLine.js';
+import type { InlineDocumentChange } from './useLineStateMachine.js';
 
 type Cell = { lineId: number; column: number };
 type TableAction =

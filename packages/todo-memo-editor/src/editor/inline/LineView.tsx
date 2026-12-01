@@ -1,12 +1,12 @@
 'use client';
 
 import React, { memo, useEffect, useLayoutEffect } from 'react';
-import { AttachmentImageBlock, CheckboxBlock, MarkdownBlock } from '@/components/editor/blocks/ContentBlocks';
-import { cn } from '@/lib/utils';
-import { classifyLine, type EditorLine } from './classifyLine';
-import type { LineHandlers, LineMode } from './useLineStateMachine';
-import type { AttachmentPreviewState } from '@/lib/types';
-import type { AttachmentImageAlignment } from '@/lib/attachmentImage';
+import { AttachmentImageBlock, CheckboxBlock, MarkdownBlock } from '../blocks/ContentBlocks.js';
+import { cn } from '../../core/utils.js';
+import { classifyLine, type EditorLine } from './classifyLine.js';
+import type { LineHandlers, LineMode } from './useLineStateMachine.js';
+import type { AttachmentPreviewState } from '../../core/types.js';
+import type { AttachmentImageAlignment } from '../../core/attachmentImage.js';
 
 interface CaretPositionSource {
   caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
@@ -136,7 +136,7 @@ function LineViewImpl({
     if (asPlainText) return <span className="editor-table-source">{line.text || '\u00a0'}</span>;
     if (asFence) {
       if (fenceCollapsed) return null;
-      return <span className="font-mono text-xs text-gray-500">{line.text || '```'}</span>;
+      return <span className="editor-fence-source">{line.text || '```'}</span>;
     }
 
     switch (cls.kind) {
@@ -181,8 +181,8 @@ function LineViewImpl({
   return (
     <div
       className={cn(
-        'editor-line relative px-1',
-        cls.kind === 'blank' && !isEditing && 'min-h-[1em]',
+        'editor-line',
+        cls.kind === 'blank' && !isEditing && 'editor-line-blank',
         isEditing && 'editor-line-editing',
         mode === 'focused-rendered' && 'editor-line-focused',
         flash && 'editor-line-flash',

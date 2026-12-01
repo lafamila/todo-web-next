@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { TodoMemoEditorProvider } from "@lafamila/todo-memo-editor";
+import { TODO_API_BASE_URL } from "@/lib/constants";
 import "./globals.css";
 import "./todo/global.css";
 // 인라인 에디터 라인 상태 토큰 — todo/global.css 의 `.detail textarea` 를 이겨야 하므로 뒤에 로드한다.
-import "@/components/editor/inline/editor-tokens.css";
-import "@/components/editor/blocks/box-table.css";
-import "@/components/editor/blocks/attachment-image.css";
+import "@lafamila/todo-memo-editor/styles.css";
 import "./todo/_components/backlog-panel.css";
 
 export const metadata: Metadata = {
@@ -33,7 +33,11 @@ export default function RootLayout({
       <body
         className="min-h-screen bg-black text-white antialiased selection:bg-[#3994ef] selection:text-white"
       >
-        <AuthProvider>{children}</AuthProvider>
+        <TodoMemoEditorProvider
+          attachmentImageBaseUrl={`${TODO_API_BASE_URL}/attachments`}
+        >
+          <AuthProvider>{children}</AuthProvider>
+        </TodoMemoEditorProvider>
       </body>
     </html>
   );
